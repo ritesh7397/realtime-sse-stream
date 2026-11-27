@@ -17,22 +17,35 @@ export function useSseStream(url, maxEvents = 50) {
             setStatus("open");
         };
 
-        source.onmessage = (event) => {
-            let parsedData = event.data;
+        const handlePayload = (eventData, lastId) => {
+            let parsedData = eventData;
             try {
-                parsedData = JSON.parse(event.data);
+                parsedData = JSON.parse(eventData);
             } catch {
-                // Keep plain text or non-JSON payloads as strings
+                // Keep plain text strings if JSON parsing fails
             }
 
             const item = {
-                id: event.lastEventId || crypto.randomUUID(),
+                id: lastId || crypto.randomUUID(),
                 receivedAt: new Date().toLocaleTimeString(),
                 data: parsedData,
             };
 
             setEvents((prev) => [item, ...prev].slice(0, maxEvents));
         };
+
+        // Standard default SSE messages
+        source.onmessage = (event) => {
+            handlePayload(event.data, event.lastEventId);
+        };
+
+        // Listen for custom named SSE events emitted by public APIs (e.g., sondahub)
+        const customEvents = ["tick", "clock", "flight", "store", "update"];
+        customEvents.forEach((eventName) => {
+            source.addEventListener(eventName, (event) => {
+                handlePayload(event.data, event.lastEventId);
+            });
+        });
 
         source.onerror = () => {
             setStatus("reconnecting");

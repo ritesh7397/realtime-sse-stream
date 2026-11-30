@@ -1,14 +1,12 @@
-import { LiveSseStream } from "./components/LiveSseStream";
-import { SSE_ENDPOINTS } from "./config/sseEndpoints";
-function App(){
-  return(
-    <main className="p-4">
-      <LiveSseStream 
-        streamUrl={SSE_ENDPOINTS.clock}
-        title="Live Clock SSE Feed"
-      />
-     </main>
-  )
+// src/App.jsx
+import { StreamDashboard } from "./components/stream/StreamDashboard";
+
+function App() {
+  return (
+    <main className="min-h-screen bg-slate-950 text-slate-100 p-6">
+      <StreamDashboard />
+    </main>
+  );
 }
 
 export default App;
